@@ -9,13 +9,12 @@ use App\Http\Resources\OrderCollection;
 use App\Http\Resources\OrderResource;
 use App\Models\Order;
 use Illuminate\Http\Request;
-use App\Traits\ApiResponseTrait;
+use App\Helpers\ApiResponse;
 use App\Models\Cart;
 use App\Models\OrderDetail;
 
 class OrderController extends Controller
 {
-    use ApiResponseTrait;
 
     public function index(Request $request)
     {
@@ -31,13 +30,13 @@ class OrderController extends Controller
             $orders = $orders->with('orderDetails');
         }
         $data = new OrderCollection($orders->paginate()->appends($request->query()));
-        return $this->successResponse($data, 'Orders retrieved successfully');
+        return ApiResponse::success($data, 'Orders retrieved successfully');
     }
     public function create() {}
     public function store(StoreOrderRequest $request)
     {
         $order = Order::create($request->validated());
-        return $this->successResponse($order, 'Order created successfully', 201);
+        return ApiResponse::success($order, 'Order created successfully', 201);
     }
     public function show(Request $request, Order $order)
     {
@@ -50,13 +49,13 @@ class OrderController extends Controller
             $order->load('orderDetails');
         }
         $data = new OrderResource($order);
-        return $this->successResponse($data, 'Order retrieved successfully');
+        return ApiResponse::success($data, 'Order retrieved successfully');
     }
     public function edit(Order $order) {}
     public function update(UpdateOrderRequest $request, Order $order)
     {
         $order->update($request->validated());
-        return $this->successResponse($order, 'Order updated successfully');
+        return ApiResponse::success($order, 'Order updated successfully');
     }
     public function destroy(Order $order) {}
     public function createFromCart(Request $request)
@@ -64,10 +63,7 @@ class OrderController extends Controller
         $user = $request->user();
 
         if (!$user) {
-            return response()->json([
-                'status' => 'error',
-                'message' => 'User not authenticated.',
-            ], 401);
+            return ApiResponse::error('User not authenticated.', 401);
         }
 
         $cart = Cart::where('id_user', $user->id_user)
@@ -79,11 +75,7 @@ class OrderController extends Controller
             ->first();
 
         if (!$cart || $cart->cartDetails->isEmpty()) {
-            return response()->json([
-                'status' => 'error',
-                'message' => 'There are no products in the cart to create an order.',
-                'cart' => $cart,
-            ], 400);
+            return ApiResponse::error('There are no products in the cart to create an order.', 400);
         }
 
         $total = $cart->cartDetails->sum(function ($detail) {
@@ -109,10 +101,11 @@ class OrderController extends Controller
 
         $cart->update(['status' => 'completed']);
 
-        return response()->json([
+        return ApiResponse::success([
             'status' => 'success',
             'message' => 'Order created successfully from cart.',
             'order' => $order,
-        ]);
+        ], 'Order created successfully from cart.'
+        );
     }
 }
