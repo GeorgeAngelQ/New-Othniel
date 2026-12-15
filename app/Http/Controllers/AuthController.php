@@ -9,12 +9,11 @@ use Illuminate\Support\Facades\Auth;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
-use App\Traits\ApiResponseTrait;
+use App\Helpers\ApiResponse;
 use App\Models\Cart;
 
 class AuthController extends Controller
 {
-    use ApiResponseTrait;
 
     public function register(RegisterRequest $request)
     {
@@ -26,7 +25,7 @@ class AuthController extends Controller
 
         $token = $user->createToken('auth_token')->plainTextToken;
 
-        return $this->successResponse([
+        return ApiResponse::success([
             'user'         => $user,
             'access_token' => $token,
             'token_type'   => 'Bearer',
@@ -46,7 +45,7 @@ class AuthController extends Controller
                 ['total' => 0]
             );
 
-            return $this->successResponse([
+            return ApiResponse::success([
                 'user'         => $user,
                 'access_token' => $token,
                 'token_type'   => 'Bearer',
@@ -60,11 +59,11 @@ class AuthController extends Controller
     {
         $request->user()->currentAccessToken()->delete();
 
-        return $this->successResponse(null, 'You have successfully logged out and the token was deleted');
+        return ApiResponse::success(null, 'You have successfully logged out and the token was deleted');
     }
     public function logoutAll(Request $request)
     {
         $request->user()->tokens()->delete();
-        return $this->successResponse(null, 'Logged out from all devices');
+        return ApiResponse::success(null, 'Logged out from all devices');
     }
 }

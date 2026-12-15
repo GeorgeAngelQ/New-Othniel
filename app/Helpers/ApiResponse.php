@@ -1,12 +1,12 @@
 <?php
 
-namespace App\Traits;
+namespace App\Helpers;
 
 use Illuminate\Http\JsonResponse;
 
-trait ApiResponseTrait
+class ApiResponse
 {
-    protected function successResponse($data = null, string $message = 'OK', int $code = 200): JsonResponse
+    public static function success($data = null, string $message = 'OK', int $code = 200): JsonResponse
     {
         return response()->json([
             'status' => 'success',
@@ -16,7 +16,7 @@ trait ApiResponseTrait
         ], $code);
     }
 
-    protected function errorResponse(string $message, int $code = 400, $errors = null): JsonResponse
+    public static function error(string $message, int $code = 400, $errors = null): JsonResponse
     {
         return response()->json([
             'status' => 'error',
