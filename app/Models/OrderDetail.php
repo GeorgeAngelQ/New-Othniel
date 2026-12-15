@@ -16,10 +16,10 @@ class OrderDetail extends Model
         'price',
         'subtotal'
     ];
-    public function orders(){
+    public function order(){
         return $this->belongsTo(Order::class, 'id_order','id_order');
     }
-    public function products(){
+    public function product(){
         return $this->belongsTo(Product::class, 'id_product','id_product');
     }
 }

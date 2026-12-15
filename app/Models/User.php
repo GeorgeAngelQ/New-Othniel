@@ -22,4 +22,7 @@ class User extends Authenticatable
     public function orders(){
         return $this->hasMany(Order::class,'id_user','id_user');
     }
+    public function customers(){
+        return $this->hasMany(Customer::class,'id_user','id_user');
+    }
 }

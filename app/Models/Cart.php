@@ -12,9 +12,11 @@ class Cart extends Model
     protected $fillable =[
         'id_user',
         'total',
-        'status'
+        'status',
+        'discount'
     ];
-    public function users(){
+
+    public function user(){
         return $this->belongsTo(User::class,'id_user','id_user');
     }
     public function cartDetails(){

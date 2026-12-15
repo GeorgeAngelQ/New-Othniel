@@ -16,7 +16,7 @@ class Product extends Model
         'stock',
         'image_url'
     ];
-    
+
     public function getRouteKeyName()
     {
         return 'id_product';
@@ -27,5 +27,8 @@ class Product extends Model
     }
     public function cartDetails(){
         return $this->hasMany(CartDetail::class,'id_product','id_product');
+    }
+    public function category(){
+        return $this->belongsTo(Category::class,'id_category','id_category');
     }
 }

@@ -10,17 +10,17 @@ class Order extends Model
     use HasFactory;
     protected $primaryKey = 'id_order';
     protected $fillable =[
-        'id_user',
+        'id_customer',
         'id_cart',
         'date',
         'total',
         'status',
         'payment_method'
     ];
-    public function users(){
-        return $this->belongsTo(User::class, 'id_user','id_user');
+    public function customer(){
+        return $this->belongsTo(Customer::class, 'id_customer','id_customer');
     }
-    public function carts(){
+    public function cart(){
         return $this->belongsTo(Cart::class,'id_cart','id_cart');
     }
     public function OrderDetails(){

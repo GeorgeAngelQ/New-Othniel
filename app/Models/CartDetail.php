@@ -16,7 +16,7 @@ class CartDetail extends Model
         'unit_price',
         'subtotal'
     ];
-    public function carts(){
+    public function cart(){
         return $this->belongsTo(Cart::class,'id_cart','id_cart');
     }
     public function product(){
