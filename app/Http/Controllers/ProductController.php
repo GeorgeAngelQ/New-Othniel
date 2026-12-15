@@ -2,62 +2,48 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\StoreProductRequest;
+use App\Http\Requests\Products\StoreProductRequest;
 use App\Http\Requests\UpdateProductRequest;
-use App\Http\Resources\ProductCollection;
 use App\Models\Product;
-use App\Filters\ProductFilter;
-use App\Http\Resources\ProductResource;
-use App\Traits\ApiResponseTrait;
-use Illuminate\Http\Request;
+use App\Helpers\ApiResponse;
+use App\Http\Requests\Products\OnlyId\ProductIdRequest;
+use App\Services\ProductService;
 
 class ProductController extends Controller
 {
-    use ApiResponseTrait;
+    private ProductService $productService;
 
-    public function index(Request $request)
+    public function __construct(ProductService $productService)
     {
-        $filter = new ProductFilter();
-        $queryItems = $filter->transform($request);
-        $includeOrderDetails = $request->query('includeOrderDetails');
-        $products = Product::where($queryItems);
-        if ($includeOrderDetails) {
-            $products = $products->with('orderDetails');
-        }
-        $data = new ProductCollection($products->paginate(10)->appends($request->query()));
-        return $this->successResponse($data, 'Products retrieved successfully');
-    }
-    public function create()
-    {
-
-    }
-    public function store(StoreProductRequest $request)
-    {
-        $product = Product::create($request->validated());
-        return $this->successResponse($product, 'Product created successfully', 201);
-    }
-    public function show(Request $request, Product $product)
-    {
-    if ($request->query('includeOrderDetails')) {
-        $product->load('orderDetails');
+        $this->productService = $productService;
     }
 
-    return $this->successResponse(
-        new ProductResource($product),
-        'Product retrieved successfully'
-    );
-    }
-    public function edit(Product $product)
+    public function list()
     {
-
+        $products = $this->productService->list();
+        return ApiResponse::success($products, 'Products retrieved successfully');
     }
+
+    public function create(StoreProductRequest $request)
+    {
+        $product = $this->productService->create($request->validated());
+        return ApiResponse::success($product, 'Product created successfully', 201);
+    }
+
+    public function getById(ProductIdRequest $request)
+    {
+        $product = $this->productService->getById($request->validated());
+        return ApiResponse::success($product, 'Product retrieved successfully');
+    }
+
     public function update(UpdateProductRequest $request, Product $product)
     {
         $product->update($request->validated());
-        return $this->successResponse($product, 'Product updated successfully');
+        return ApiResponse::success($product, 'Product updated successfully');
     }
-    public function destroy(Product $product)
+    public function destroy(ProductIdRequest $request)
     {
-
+        $this->productService->delete($request->validated());
+        return ApiResponse::success(null, 'Product deleted successfully', 204);
     }
 }
